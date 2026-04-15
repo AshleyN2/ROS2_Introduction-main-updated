@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="PI" value="3.1415926535897931" />
+
+    <xacro:macro name="arm_element" params="prefix parent parent_height parent_radius mass radius length reflect">
+        <link name="${prefix}_link">
+            <visual>
+                <!-- just for the base prefix, it is assumed that the rot. axis is parallel to the length axis of the cylinder -->
+                <xacro:if value="${prefix=='arm_base'}" > 
+                    <origin xyz="0.0 0.0 ${length/2}" rpy="0.0 0.0 0.0" />
+                </xacro:if>
+                <!-- for all other prefixs it is assumed that the rot. axis is perpent to the length axis of the cylinder -->
+                <xacro:unless value="${prefix=='arm_base'}" > 
+                    <origin xyz="0.0 ${length/2} 0.0" rpy="${PI/2} 0.0 0.0" />
+                </xacro:unless>
+                    
+                <geometry>
+                    <cylinder length="${length}" radius="${radius}"/>
+                </geometry>
+            </visual>
+            <collision>
+                <!-- just for the base prefix, it is assumed that the rot. axis is parallel to the length axis of the cylinder -->
+                <xacro:if value="${prefix=='arm_base'}" > 
+                    <origin xyz="0.0 0.0 ${length/2}" rpy="0.0 0.0 0.0" />
+                </xacro:if>
+                <!-- for all other prefixs it is assumed that the rot. axis is perpent to the length axis of the cylinder -->
+                <xacro:unless value="${prefix=='arm_base'}" > 
+                </xacro:unless>
+                    <origin xyz="0.0 ${length/2} 0.0" rpy="${PI/2} 0.0 0.0" />
+                <geometry>
+                    <cylinder length="${length}" radius="${radius}"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <mass value="${mass}" />
+
+                <!-- just for the base prefix, it is assumed that the rot. axis is parallel to the length axis of the cylinder -->
+                <xacro:if value="${prefix=='arm_base'}" > 
+                    <inertia ixx="${mass*(3*radius*radius+length*length)/12}" ixy="0.0" ixz="0.0"
+                             iyy="${mass*(3*radius*radius+length*length)/12}" iyz="0.0"
+                             izz="${mass*radius*radius/2}" />
+                </xacro:if>
+                <!-- for all other prefixs it is assumed that the rot. axis is perpent to the length axis of the cylinder -->
+                <xacro:unless value="${prefix=='arm_base'}" > 
+                    <inertia ixx="${mass*length*length/3}" ixy="0.0" ixz="0.0"
+                             iyy="0.0" iyz="0.0"
+                             izz="${mass*length*length/3}" />
+                </xacro:unless>
+            </inertial>
+        </link>
+
+        <joint name="${prefix}_joint" type="continuous">
+            <parent link="${parent}_link"/>
+            <child link="${prefix}_link"/>
+            
+            <!-- just for the base prefix, it is assumed that the rot. axis is parallel to the length axis of the cylinder -->
+            <xacro:if value="${prefix=='arm_base'}" > 
+                <origin xyz="0.0 0.0 ${parent_height/2}" rpy="0.0 0.0 0.0"/>
+                <axis xyz="0 0 ${reflect}" />
+            </xacro:if>
+            <!-- for all other prefixs it is assumed that the rot. axis is perpent to the length axis of the cylinder -->
+            <xacro:unless value="${prefix=='arm_base'}" > 
+                <xacro:if value="${parent=='arm_base'}" > 
+                    <origin xyz=" 0.0 ${reflect*(parent_radius+radius)} ${parent_height-radius}" rpy="${PI/2} 0.0 0.0"/>
+                </xacro:if>
+                <xacro:unless value="${parent=='arm_base'}" > 
+                    <origin xyz=" 0.0 ${parent_height-radius} ${-1*reflect*(parent_radius+radius)}" rpy="0.0 0.0 0.0"/>
+                </xacro:unless>
+                <axis xyz="0 0 ${reflect}" />
+            </xacro:unless>
+        </joint>
+    </xacro:macro>
+
+</robot>

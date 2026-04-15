@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"  name="diff_arm">
+
+    <xacro:include filename="arm_macros.urdf.xacro" />
+
+    <!-- BODY -->
+    <!-- <xacro:include filename="$(find diff_bot_description)/urdf/colours.urdf.xacro" /> -->
+    <!-- <xacro:include filename="$(find diff_bot_description)/urdf/body_macros.urdf.xacro" /> -->
+
+    <xacro:property name="base_height"  value="0.061" />
+    <xacro:property name="base_radius"  value="0.1651" />
+    <xacro:property name="wheel_offset" value="0.0308" /> <!-- thats also the offset for the reference frame "body" -->
+    <xacro:property name="chassis_clearance" value="0.015" />
+    <xacro:property name="wheel_track"  value="0.26" />
+
+    <xacro:include filename="$(find diff_bot_description)/urdf/diff_bot_macros.urdf.xacro" />
+
+    <xacro:diff_body base_height="${base_height}" base_radius="${base_radius}" wheel_offset="${wheel_offset}" chassis_clearance="${chassis_clearance}" wheel_track="${wheel_track}"/>
+
+    <!-- ARM -->
+    <xacro:arm_element prefix="arm_base" parent="body" parent_height="${base_height}" parent_radius="0.0" radius="0.05" length="0.2"  mass="0.25" reflect="1"/>
+    <xacro:arm_element prefix="first_arm" parent="arm_base" parent_height="0.2" parent_radius="0.05" radius="0.03" length="0.25"  mass="0.25" reflect="1"/>
+    <xacro:arm_element prefix="sec_arm" parent="first_arm" parent_height="0.25" parent_radius="0.03" radius="0.03" length="0.15"  mass="0.25" reflect="-1"/>
+    <xacro:arm_element prefix="third_arm" parent="sec_arm" parent_height="0.15" parent_radius="0.03" radius="0.03" length="0.15"  mass="0.25" reflect="1"/>
+
+
+</robot>
